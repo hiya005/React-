@@ -1,29 +1,65 @@
-import { useState } from "react";
+import React, { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+
+import{useContext} from 'react'
+import { ThemeContext } from '../Context/ThemeContext'
+
+import '../App.css'
 
 const Navbar = () => {
-  const [dark, setDark] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+   
 
-  const toggleTheme = () => {
-    setDark(!dark);
-    document.body.classList.toggle("dark");
-  };
+const { theme, toggleTheme } = useContext(ThemeContext);
 
-  return (
-    <nav className="navbar">
-      <h2 className="logo">MySite</h2>
+    const location = useLocation();
 
-      <ul>
-        <li>Home</li>
-        <li>Features</li>
-        <li>Reviews</li>
-        <li>Contact</li>
-      </ul>
+    const navLinks = [
+        { to: "/", label: "Home" },
+        { to: "/bollywood", label: "Bollywood" },
+        { to: "/hollywood", label: "Hollywood" },
+        { to: "/technology", label: "Technology" },
+        { to: "/fitness", label: "Fitness" },
+        { to: "/food", label: "Food" },
+    ];
 
-      <button className="theme-btn" onClick={toggleTheme}>
-        🌙
+    return (
+        <nav className="navbar">
+            <div className="navbar-brand">
+                <span className="brand-icon">◈</span>
+                <span className="brand-name">PulseMedia</span>
+            </div>
+
+            <button
+                className={`hamburger ${menuOpen ? 'open' : ''}`}
+                onClick={() => setMenuOpen(!menuOpen)}
+                aria-label="Toggle menu"
+            >
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+              <button onClick={toggleTheme}>
+        Switch to {theme === "light" ? "Dark 🌙" : "Light ☀️"}
       </button>
-    </nav>
-  );
-};
 
-export default Navbar;
+            <ul className={`nav-links ${menuOpen ? 'nav-open' : ''}`}>
+                {navLinks.map(({ to, label }) => (
+                    <li key={to} className="nav-item">
+                        <Link
+                            to={to}
+                            className={`nav-link ${location.pathname === to ? 'active' : ''}`}
+                            onClick={() => setMenuOpen(false)}
+                        >
+                            <span className="nav-label">{label}</span>
+                            <span className="nav-underline"></span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    );
+}
+
+export default Navbar
